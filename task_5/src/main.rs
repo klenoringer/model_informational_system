@@ -1,6 +1,6 @@
 use std::collections::VecDeque;
 
-// --- 1. ГЕНЕРАТОР СЛУЧАЙНЫХ ЧИСЕЛ (ПРОСТОЙ LCG) ---
+
 struct Rng {
     state: u64,
 }
@@ -32,7 +32,7 @@ impl Rng {
         let u1 = self.next_f64();
         let u2 = self.next_f64();
         let z0 = (-2.0 * u1.ln()).sqrt() * (2.0 * std::f64::consts::PI * u2).cos();
-        // Защита от отрицательного времени (в нормальном распределении оно может выпасть)
+
         let val = mean + std_dev * z0;
         if val < 0.1 { 0.1 } else { val }
     }
@@ -104,7 +104,7 @@ impl Statistics {
         println!("Коэффициент вариации (CV): {:.3}", cv);
         println!("90-й процентиль задержки: {:.2} мс", p90);
         
-        // Текстовая гистограмма
+
         println!("Гистограмма (распределение задержек):");
         let bins = 5;
         let min = sorted_delays[0];
@@ -115,8 +115,8 @@ impl Statistics {
             let lower = min + i as f64 * bin_width;
             let upper = lower + bin_width;
             let count = sorted_delays.iter().filter(|&&x| x >= lower && x < upper).count();
-            let stars = "*".repeat(count / 50); // Масштаб для 5000 сообщений
-            println!("[{:6.1} - {:6.1}]: {:4} {}", lower, upper, count, stars);
+          
+            println!("[{:6.1} - {:6.1}]: {:4} ", lower, upper, count);
         }
         println!();
     }
@@ -128,7 +128,6 @@ fn run_simulation(seed: u64, num_messages: usize, dist_type: &str) -> Statistics
     let mut stats = Statistics::new();
     let mut broker = Broker::new(2); // 2 параллельных канала
 
-    // Параметры (в миллисекундах)
     let arr_min = 50.0; let arr_max = 150.0;
     let srv_min = 75.0; let srv_max = 175.0;
     
@@ -138,7 +137,7 @@ fn run_simulation(seed: u64, num_messages: usize, dist_type: &str) -> Statistics
     let arr_mean = 100.0; let arr_std = 20.0;
     let srv_mean = 125.0; let srv_std = 25.0;
 
-    // Функции-замыкания для генерации времени
+
     let get_arrival = |rng: &mut Rng| match dist_type {
         "uniform" => rng.uniform(arr_min, arr_max),
         "exp"     => rng.expovariate(arr_rate),
@@ -183,7 +182,7 @@ fn run_simulation(seed: u64, num_messages: usize, dist_type: &str) -> Statistics
             
             next_arrival = current_time + get_arrival(&mut rng);
         } else {
-            // Событие: УХОД (канал освободился)
+
             current_time = next_departure_time;
             
             let pos = departures.iter().position(|(t, _)| *t == next_departure_time).unwrap();
@@ -207,23 +206,22 @@ fn run_simulation(seed: u64, num_messages: usize, dist_type: &str) -> Statistics
 }
 
 fn main() {
-    // Запускаем симуляцию для трех разных распределений
+
     let distributions = ["uniform", "exp", "normal"];
 
     for dist in distributions {
         let mut total_delays = Vec::new();
 
-        // Делаем 5 прогонов с разными seed (требование препода)
+
         for seed in 0..5 {
             let stats = run_simulation(seed, 1000, dist);
             total_delays.extend(stats.delays);
         }
 
-        // Собираем общую статистику
         let mut total_stats = Statistics::new();
         total_stats.delays = total_delays;
 
-        // Выводим отчет
+
         total_stats.print_report(dist);
     }
     
