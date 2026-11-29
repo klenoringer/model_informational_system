@@ -38,7 +38,6 @@ impl Rng {
     }
 }
 
-// --- 2. СТРУКТУРЫ ДАННЫХ ---
 #[derive(Debug)]
 struct Message {
     id: u32,
@@ -62,7 +61,7 @@ impl Broker {
     }
 }
 
-// --- 3. СБОРЩИК СТАТИСТИКИ ---
+
 struct Statistics {
     delays: Vec<f64>,
 }
@@ -88,12 +87,10 @@ impl Statistics {
         let n = sorted_delays.len();
         let mean = sorted_delays.iter().sum::<f64>() / n as f64;
 
-        // Стандартное отклонение и коэффициент вариации
         let variance = sorted_delays.iter().map(|x| (x - mean).powi(2)).sum::<f64>() / n as f64;
         let std_dev = variance.sqrt();
         let cv = std_dev / mean;
 
-        // 90-й процентиль
         let p90_idx = (0.9 * n as f64).floor() as usize;
         let p90 = sorted_delays[p90_idx.min(n - 1)];
 
@@ -105,7 +102,7 @@ impl Statistics {
         println!("90-й процентиль задержки: {:.2} мс", p90);
         
 
-        println!("Гистограмма (распределение задержек):");
+        println!("Распределение задержек:");
         let bins = 5;
         let min = sorted_delays[0];
         let max = sorted_delays[n - 1];
@@ -122,12 +119,10 @@ impl Statistics {
     }
 }
 
-// --- 4. ГЛАВНЫЙ ЦИКЛ СИМУЛЯЦИИ ---
 fn run_simulation(seed: u64, num_messages: usize, dist_type: &str) -> Statistics {
     let mut rng = Rng::new(seed);
     let mut stats = Statistics::new();
-    let mut broker = Broker::new(2); // 2 параллельных канала
-
+    let mut broker = Broker::new(2); 
     let arr_min = 50.0; let arr_max = 150.0;
     let srv_min = 75.0; let srv_max = 175.0;
     
@@ -163,7 +158,6 @@ fn run_simulation(seed: u64, num_messages: usize, dist_type: &str) -> Statistics
         let next_departure_time = departures.iter().map(|(t, _)| *t).min_by(|a, b| a.partial_cmp(b).unwrap()).unwrap_or(f64::MAX);
 
         if next_arrival <= next_departure_time {
-            // Событие: ПРИХОД
             current_time = next_arrival;
             arrived_count += 1;
             
