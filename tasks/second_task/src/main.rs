@@ -24,10 +24,10 @@ fn euler(func: fn(f64,f64)->f64,a:f64, b:f64, c:f64,step: f64) -> f64 {
     let mut count: usize =0;
     let n = ((b-a) / step).round() as usize;
     while count < n {
-        println!("x before {x}");
+
         y = y + (step*func(x,y));
         x = x+step;
-        println!("y is {y},\n x after {x}");
+
         count += 1;
     } 
     y
@@ -41,12 +41,12 @@ fn euler_koshi(func: fn(f64,f64)->f64,a:f64, b:f64, c:f64,step: f64) -> f64 {
     let mut count: usize =0;
     let n = ((b-a) / step).round() as usize;
     while count < n {
-        println!("x before {x}");
+
         let y_temp: f64 = y + (step*func(x,y));
-        println!("y temp is {y_temp}");
+
         y = y+ (step * ((func(x,y)+func(x+step,y_temp))/2.0));
         x = x+step;
-        println!("y is {y},\n x after {x}");
+
         count += 1;
     } 
     y    
@@ -65,7 +65,7 @@ fn runge_kutte(func: fn(f64,f64)->f64,a:f64, b:f64, c:f64,step: f64) -> f64 {
         let y_fo = step * func(x + step, y + y_th);
         y = y+(1.0/6.0)*(y_fi+(2.0*y_se)+(2.0*y_th)+y_fo);
         x = x+step;
-        println!("y is {y},\n x after {x}");
+
         count += 1;
     } 
     y    
